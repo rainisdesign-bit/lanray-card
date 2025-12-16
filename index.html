@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Share Card</title>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+body{font-family:sans-serif;padding:20px;text-align:center;background-color:#f0f0f0}
+.loader{border:5px solid #e0e0e0;border-top:5px solid #06C755;border-radius:50%;width:40px;height:40px;animation:spin 1s linear infinite;margin:0 auto 20px auto}
+@keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+#status{color:#555;font-size:14px;margin-bottom:20px;white-space:pre-wrap}
+.error{color:red;font-weight:bold}
+.btn{background-color:#06C755;color:white;padding:10px 20px;border:none;border-radius:5px;font-size:16px;display:none;margin:0 auto;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="loader" class="loader"></div>
+<div id="status">Loading...</div>
+<button id="closeBtn" class="btn" onclick="liff.closeWindow()">Close</button>
+<script>
+// ▼▼▼ 未來接案時，只需修改這裡的 LIFF ID ▼▼▼
+const MY_LIFF_ID="請填入客戶的LIFF_ID"; 
+
+const cardDatabase={
+// 🟢 預設名片 (card1) - 適用於單一機器人或第一張名片
+"card1":{
+"type":"flex",
+"altText":"電子名片",
+"contents":{
+"type":"carousel",
+"contents":[
+{
+"type":"bubble",
+"size":"kilo",
+"hero":{"type":"image","url":"https://via.placeholder.com/300x400?text=Card+Image","size":"full","aspectRatio":"3:4","aspectMode":"cover"},
+"footer":{
+"type":"box","layout":"vertical","spacing":"sm","backgroundColor":"#000000",
+"contents":[
+{"type":"button","style":"primary","color":"#1c60ff","height":"sm","action":{"type":"uri","label":"瀏覽作品","uri":"https://example.com"}},
+// 注意：下方的 uri 需要在接案時替換成正確的 LIFF URL
+{"type":"button","style":"secondary","color":"#ffffff","height":"sm","action":{"type":"uri","label":"分享名片","uri":"https://liff.line.me/REPLACE_WITH_LIFF_ID?type=card1"}}
+]
+}
+}
+]
+}
+},
+
+// 🔵 第二張名片 (card2) - 僅在雙機器人時使用，不用可忽略
+"card2":{
+"type":"flex",
+"altText":"電子名片二",
+"contents":{
+"type":"carousel",
+"contents":[
+{
+"type":"bubble",
+"size":"kilo",
+"hero":{"type":"image","url":"https://via.placeholder.com/300x400?text=Card+Image+2","size":"full","aspectRatio":"3:4","aspectMode":"cover"},
+"footer":{
+"type":"box","layout":"vertical","spacing":"sm","backgroundColor":"#d9dadd",
+"contents":[
+{"type":"button","style":"primary","color":"#1c60ff","height":"sm","action":{"type":"uri","label":"加入官方帳號","uri":"https://line.me/ti/p/@example"}},
+{"type":"button","style":"primary","color":"#000000","height":"sm","action":{"type":"uri","label":"加我好友","uri":"https://line.me/ti/p/~example"}}
+]
+}
+}
+]
+}
+}
+};
+
+// --- 以下核心邏輯不用動 ---
+function log(msg,isError=false){const statusEl=document.getElementById('status');statusEl.innerText+="\n"+msg;if(isError){statusEl.className="error";document.getElementById('loader').style.display='none';document.getElementById('closeBtn').style.display='block';}}
+async function main(){try{await liff.init({liffId:MY_LIFF_ID});const urlParams=new URLSearchParams(window.location.search);const cardType=urlParams.get('type')||'card1';const messageToSend=cardDatabase[cardType];if(!messageToSend){log("Error: Card type not found",true);return;}if(!liff.isLoggedIn()){liff.login();return;}if(liff.isApiAvailable('shareTargetPicker')){document.getElementById('loader').style.display='none';const result=await liff.shareTargetPicker([messageToSend]);if(result){document.getElementById('status').innerText="Success!";document.getElementById('status').style.color="green";setTimeout(()=>{liff.closeWindow();},2000);}else{liff.closeWindow();}}}catch(err){log("Error: "+err.message,true);}}main();
+</script>
+</body>
+</html>
